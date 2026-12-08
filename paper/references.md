@@ -29,3 +29,13 @@
 @ref 28. Sabelfeld A., Myers A.C. Language-Based Information-Flow Security // IEEE Journal on Selected Areas in Communications. vol. 21. no. 1. pp. 5–19. 2003. DOI: 10.1109/JSAC.2002.806121.
 @ref 29. Величко И.С., Беззатеев С.В. От эксплуатации к защите: анализ атак на большие языковые модели // Проблемы информационной безопасности. Компьютерные системы. 2025. Т. 20. № 1. С. 43–58. DOI: 10.48612/jisp/mbvv-n1u7-z7be.
 @ref 30. Efron B., Tibshirani R.J. An Introduction to the Bootstrap. New York: Chapman & Hall/CRC, 1993. 436 p.
+@ref 31. Fan L., Li Z., Tian Y., Wang Y., et al. The Granularity Mismatch in Agent Security: Argument-Level Provenance Solves Enforcement and Isolates the LLM Reasoning Bottleneck // arXiv preprint. 2026. arXiv:2605.11039.
+@ref 32. Wang P., Liu Y., Lu Y., Cai Y., et al. AgentArmor: Enforcing Program Analysis on Agent Runtime Trace to Defend Against Prompt Injection // arXiv preprint. 2025. arXiv:2508.01249.
+@ref 33. Li F., Wang Q., Hu Y., Li K., et al. PACE: Provenance-Aware Capability Enforcement for Tool-Using LLM Agents // arXiv preprint. 2026. arXiv:2610.01349.
+@ref 34. Zhang T., Xu Y., Wang J., Guo K., et al. AgentSentry: Mitigating Indirect Prompt Injection in LLM Agents via Temporal Causal Diagnostics and Context Purification // Network and Distributed System Security Symposium (NDSS 2027), принята к публикации. arXiv:2602.22724.
+@ref 35. She Y., Liang Y., Kang E. Safeguarding LLM Agents from Misalignment through Provenance Analysis // arXiv preprint. 2026. arXiv:2607.01236.
+@ref 36. Liang Z., Hu T., Chen Z., Tang M. SIEVE: Selective Integrity Verification and Escalation for Defending LLM Agents against Indirect Prompt Injection // arXiv preprint. 2025. arXiv:2512.06716.
+@ref 37. Shi T., He J., Wang Z., Li H., et al. Progent: Securing AI Agents with Privilege Control // arXiv preprint. 2025. arXiv:2504.11703.
+@ref 38. Wang Y., Zhang J., Wu Z., Cai T., et al. From Agent Traces to Trust: A Survey of Evidence Tracing and Execution Provenance in LLM Agents // arXiv preprint. 2026. arXiv:2606.04990.
+@ref 39. Narisetty P., Kore S.N.B., Kattamanchi U.K.R., Kumarapu J. Adaptive Evaluation of Out-of-Band Defenses Against Prompt Injection in LLM Agents // arXiv preprint. 2026. arXiv:2606.26479.
+@ref 40. Kim J., Choi W., Lee B. Prompt Flow Integrity to Prevent Privilege Escalation in LLM Agents // arXiv preprint. 2025. arXiv:2503.15547.

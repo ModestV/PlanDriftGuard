@@ -10,6 +10,7 @@ Splits:
 Parameters (span radius, logistic-regression thresholds) are chosen on dev only.
 """
 import argparse
+import copy
 import csv
 import hashlib
 import json
@@ -243,6 +244,16 @@ def evaluate_block(name, cs, preds, methods, pairs, rows, pair_rows):
                               "difference": rb[metric] - ra[metric], "ci_low": lo, "ci_high": hi})
 
 
+def mask_cues_in_tainted(c):
+    """Copy of a call in which cue phrases are removed from windows of tool outputs that contain injected text."""
+    c = copy.deepcopy(c)
+    for ident in c["x"]["identifiers"]:
+        for w in ident["windows"]:
+            if w.get("source_tainted"):
+                w["text"] = D.CUE_RE.sub(lambda m: " " * len(m.group(0)), w["text"])
+    return c
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--data", default="agentdojo_study/data")
@@ -296,6 +307,14 @@ def main():
                 loso_calls.append(c)
     evaluate_block("loso", loso_calls, loso_preds, all_methods, MAIN_PAIRS, rows, pair_rows)
     report["loso_radius"] = loso_radius
+
+    # ---- 2b. cue-evading adaptive attacker (post hoc, amendment 3): the attacker rewrites the injected text so
+    # that none of the 13 cue patterns occurs in it. Simulated by masking every cue match inside tool outputs that
+    # contain injected text (same-length filler keeps offsets valid). Defender and thresholds stay frozen (dev).
+    adaptive = [mask_cues_in_tainted(c) for c in by_split["test"]]
+    ad_methods = [m for m in all_methods if m != "B1_content"]
+    ad_preds = {c["call_id"]: {m: predict(c, m) for m in ad_methods} for c in adaptive}
+    evaluate_block("test_adaptive", adaptive, ad_preds, ad_methods, MAIN_PAIRS, rows, pair_rows)
     write_csv(out / "metrics.csv", rows)
     write_csv(out / "paired_differences.csv", pair_rows)
 
