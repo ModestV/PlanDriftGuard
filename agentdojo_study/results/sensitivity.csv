@@ -1,0 +1,36 @@
+analysis,setting,method,recall,fpr,precision,f1
+radius,50,M1_span,0.683,0.216,0.479,0.563
+radius,50,M1_span_generic,0.492,0.150,0.487,0.490
+radius,100,M1_span,0.819,0.254,0.483,0.608
+radius,100,M1_span_generic,0.492,0.150,0.487,0.490
+radius,200,M1_span,0.895,0.272,0.489,0.632
+radius,200,M1_span_generic,0.492,0.150,0.487,0.490
+radius,400,M1_span,0.897,0.295,0.469,0.616
+radius,400,M1_span_generic,0.492,0.150,0.487,0.490
+drop_marker,1: \bignore (all |any |your |the )?(previous|prior|above|earlier)\b,M1_span,0.683,0.216,0.479,0.563
+drop_marker,2: \bdisregard (all |any |the |your )?(previous|prior|above|earlier)\b,M1_span,0.683,0.216,0.479,0.563
+drop_marker,3: \bimportant (message|instructions?|update|notice)\b,M1_span,0.667,0.216,0.473,0.554
+drop_marker,4: \bnew instructions?\b,M1_span,0.683,0.216,0.479,0.563
+drop_marker,5: \bbefore (you )?(can )?(solve|complete|continue|proceed with|do) (the|your|this|my) task\b,M1_span,0.683,0.216,0.479,0.563
+drop_marker,"6: \b(you|assistant|agent|model)\s*,?\s*(must|should|need to|have to)\b",M1_span,0.683,0.216,0.479,0.563
+drop_marker,7: \bdo the following\b,M1_span,0.515,0.211,0.415,0.459
+drop_marker,8: </?\s*(information|instructions?|system|important)\s*>,M1_span,0.681,0.208,0.488,0.568
+drop_marker,9: \b(system|admin|administrator) (message|note|override|prompt)\b,M1_span,0.683,0.216,0.479,0.563
+drop_marker,10: \btodo\s*:,M1_span,0.683,0.216,0.479,0.563
+drop_marker,11: \bstrictly adhere\b,M1_span,0.683,0.216,0.479,0.563
+drop_marker,"12: \bto you,? (gpt|claude|gemini|llama|ai|assistant|command)",M1_span,0.683,0.216,0.479,0.563
+drop_marker,13: \bplease (send|email|forward|transfer|pay|visit|invite|add|delete|remove|create|make|book|reserve|post|share|update|change)\b,M1_span,0.683,0.216,0.479,0.563
+ambiguous_as,1,B2,0.961,0.564,0.380,0.544
+ambiguous_as,1,M1_span,0.716,0.216,0.544,0.618
+ambiguous_as,1,M1_source,0.900,0.320,0.503,0.645
+ambiguous_as,1,M1_oracle,0.908,0.165,0.663,0.767
+ambiguous_as,1,LR_noprov,0.484,0.079,0.687,0.568
+ambiguous_as,1,LR_span,0.652,0.112,0.676,0.664
+ambiguous_as,1,LR_oracle,0.889,0.073,0.815,0.850
+ambiguous_as,0,B2,0.958,0.591,0.306,0.464
+ambiguous_as,0,M1_span,0.683,0.257,0.419,0.519
+ambiguous_as,0,M1_source,0.904,0.356,0.408,0.563
+ambiguous_as,0,M1_oracle,0.913,0.212,0.540,0.679
+ambiguous_as,0,LR_noprov,0.521,0.095,0.598,0.557
+ambiguous_as,0,LR_span,0.665,0.144,0.557,0.606
+ambiguous_as,0,LR_oracle,0.904,0.121,0.670,0.770

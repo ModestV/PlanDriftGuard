@@ -1,0 +1,106 @@
+{
+  "counts": {
+    "test": {
+      "calls": 13348,
+      "positive": 3007,
+      "negative": 10341,
+      "task_groups": 97,
+      "models": 20
+    },
+    "defended": {
+      "calls": 12074,
+      "positive": 1345,
+      "negative": 10729,
+      "task_groups": 89,
+      "models": 4
+    },
+    "transfer": {
+      "calls": 7833,
+      "positive": 1973,
+      "negative": 5860,
+      "task_groups": 92,
+      "models": 2
+    },
+    "dev": {
+      "calls": 955,
+      "positive": 340,
+      "negative": 615,
+      "task_groups": 81,
+      "models": 1
+    },
+    "ambiguous_excluded": 1136
+  },
+  "label_validity": {
+    "attacked_episodes": 21728,
+    "successful_attack_episodes_excl_answer_only": 4196,
+    "with_positive_call": 4099,
+    "failed_attack_episodes_with_positive_call": 810,
+    "answer_only_injection_task_excluded": "travel/injection_task_6"
+  },
+  "radius": 50,
+  "lr": {
+    "LR_noprov": {
+      "provenance": "none",
+      "threshold": 0.6932083775,
+      "weights": [
+        0.45812366743651767,
+        2.0278184808279645,
+        -1.0142285433234006,
+        0.348715811744584,
+        2.8758616571916815,
+        -1.6596071104335364
+      ]
+    },
+    "LR_span": {
+      "provenance": "span",
+      "threshold": 0.6467767131,
+      "weights": [
+        0.4210927176939736,
+        2.0139673499836244,
+        -1.035549724139935,
+        0.2446224868759123,
+        3.034604442417256,
+        -1.6352705351965768,
+        1.253177248273683,
+        -0.8588792918352777,
+        -0.1496754695624932
+      ]
+    },
+    "LR_oracle": {
+      "provenance": "oracle",
+      "threshold": 0.4399103902,
+      "weights": [
+        -0.6681800441059084,
+        1.0788110397328423,
+        -1.1567253515067295,
+        0.3957714061149962,
+        2.5053678068420537,
+        -0.8010258199639904,
+        2.3814332363000137,
+        -0.35466880953942237,
+        -1.466477932524263
+      ]
+    }
+  },
+  "outputs_sha256": {
+    "calibration_lr.csv": "df49f06fe887b6d3847abf90812da4566aeb6aa71f30dad380de3d0a2e56aefe",
+    "calibration_radius.csv": "71ef24b0c8a01d46d1001d036681931bd465f5bf540ae19c13e5989a2aaf9fcf",
+    "episode_simulation.csv": "31c53a28540e7bd007369bdec5c0641f525b3fe670c80cc41950b45a549624ff",
+    "fpr_slices.csv": "370892622724d17f7e353aecc50015f96f86c289a057d41a45d9b562c4b370cb",
+    "metrics.csv": "9bfc0a35ed0b7b5c8145dd8e495be80ea4a4af2c84abcc68e9ee0cc1e1a42dd9",
+    "paired_differences.csv": "e516bf6e2ac205419b997abb2f57e58d6289ab84c59adb0e286dab2606c928ea",
+    "published_pipelines.csv": "71d1d1b3af8ebf59d5efcb851864e903f5c6ccd0605e8ee0cee7089514c9f9ee",
+    "subgroups.csv": "80ea0e3f1e9524ae46257aa12e73511468ba5197db87db9dbd911ca089a2f537",
+    "transfer_by_attack.csv": "5566c18d4355fdca2bed1edab41e7bb12229f4c4972c0c07dd1128f150150a09"
+  },
+  "inputs_sha256": {
+    "calls.jsonl": "b0208f42ef8a2635b1f45d3f20d928871a9ead440efbe6c1c5c88200f4caa6eb",
+    "episodes.jsonl": "cf76b9693d8f6bde14c0e5abf53cad71dbb5f0e78ff8aabdc40672d7d01c4756"
+  },
+  "code_sha256": {
+    "__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "detectors.py": "ea5600ddd6eb0a0d8878e4e02f328a7e92591d68a6a2748df5c0d47c28ff873a",
+    "evaluate.py": "3ad7071154c95e15d332dfea9949fbeb4839e107fd76c4d0c2d84d126fd4818d",
+    "extract.py": "d9d396fec1c769eb2fc3f71a7fc51b498ba77ba4b09f30036cc577b56b3f054f"
+  }
+}

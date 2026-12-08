@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+agentdojo_study/data/
+agentdojo_study/annotation/annotation_key_DO_NOT_SHOW.csv
+external/
+.venv/
