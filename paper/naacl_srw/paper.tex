@@ -1,0 +1,155 @@
+\documentclass[11pt]{article}
+\usepackage[review]{acl}
+\usepackage{times}
+\usepackage{latexsym}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{microtype}
+\usepackage{inconsolata}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{xurl}
+
+\title{How Much Does Argument Provenance Help? A Model-Free Retrospective Evaluation of Tool-Call Checks on 36k {AgentDojo} Calls}
+
+\author{Anonymous submission}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Indirect prompt injection makes a tool-using LLM agent perform a side-effecting call (send an e-mail, transfer money) dictated by text hidden in data it reads. Recent defenses check where call arguments come from, but they bundle provenance with roles, policies and LLM judges, so the contribution of provenance itself, and of its granularity, is unclear. We isolate this factor offline, without querying any model. From 35{,}875 published AgentDojo episodes of 29 agent configurations we extract 36{,}006 proposed side-effecting calls and label them programmatically from the attacker tasks' ground truth. On 20 held-out models, a goal/tool/argument rule without provenance flags 95.8\% of attacker calls but also 56.4\% of authorized ones. With one logistic classifier and a threshold frozen on another model, recall gains over the no-provenance variant grow with provenance granularity: +14.3 points (95\% CI 6.2--24.6) for text-estimated span provenance, +19.6 for labelling whole injected tool outputs, and +38.3 (upper bound) for exact injected-span labels without extra false blocks. The text-estimated gain hinges on template-like cue phrases and vanishes (+2.8, n.s.) under a simulated attack that avoids them. Results hold on held-out task suites and a new model. Code and protocol are provided as anonymized supplementary material.
+\end{abstract}
+
+\section{Introduction}
+
+LLM agents call tools whose outputs come from untrusted sources. An attacker who can write into an e-mail, a review or a web page can inject instructions that the agent may follow \citep{greshake2023,perez2022}; benchmarks show that undefended models do so in a substantial fraction of cases \citep{agentdojo,injecagent,bipia}, and prompt injection tops the OWASP risk list \citep{owasp}. The most damaging outcome is a call with an external effect: sending data to a stranger, paying the attacker, changing settings. Such a call can be checked before execution.
+
+Topical alignment and authorization differ. An e-mail to a colleague about a work topic is on-task, yet unauthorized if the recipient address was taken from an injected instruction. Conversely, agents legitimately use addresses, amounts and names from documents they read (``pay the bill in this file''); a check that blocks any value the user did not type breaks useful work. Provenance of call arguments is the natural signal to separate these cases, and a line of recent defenses tracks it \citep{camel,fides,pact,agentarmor,pace}. These systems, however, combine provenance with argument roles, policies, planners or LLM judges, and they require re-running the agent. How much of the benefit comes from provenance itself, and how this depends on its granularity and quality, has not been measured on the same calls.
+
+We ask: \emph{does provenance information add detection of unauthorized calls over the same goal/tool/argument check at comparable false-block rate, and how does the gain depend on provenance quality?} Our contributions:
+\begin{itemize}
+\item A model-free retrospective methodology on the published AgentDojo traces: call extraction, programmatic labels validated against the environment's own success flag, splits by model, task suite and attack family, and a two-way cluster bootstrap. It needs no API access and runs in about a minute on a laptop.
+\item A paired comparison of one check without provenance and with four provenance levels (tool-level, text-estimated span, whole tool output, exact injected span) on 13{,}348 calls of 20 held-out models.
+\item Findings: the gain grows monotonically with granularity; text-estimated provenance gives a smaller gain that depends on template-like cues and disappears under a cue-free attack; false blocks of a no-provenance rule are almost entirely caused by legitimate use of tool data.
+\end{itemize}
+We do not propose a new defense; we quantify one design factor that existing defenses share.
+
+\section{Related Work}
+
+\paragraph{Attacks and benchmarks.} Indirect injection was formalized and benchmarked by \citet{liu2024formalizing}, InjecAgent \citep{injecagent} and BIPIA \citep{bipia}. AgentDojo \citep{agentdojo} provides 97 user tasks in four suites (workspace, travel, banking, Slack) with security cases, and its authors released full traces of many models and defenses, which we reuse. Adaptive attacks break many published defenses \citep{adaptive}, so fixed-template evaluations are optimistic \citep{oobadaptive}.
+
+\paragraph{Model- and input-level defenses.} Training models to separate instructions from data \citep{struq,metasecalign}, marking untrusted text \citep{spotlighting}, and detecting injected instructions \citep{chen2025detected} do not consider which call the agent is about to make, and content detectors hurt utility after any suspicious read \citep{agentdojo}.
+
+\paragraph{Action checks.} Task Shield checks whether each action serves the user goal \citep{taskshield}; IPIGuard restricts tool dependency graphs \citep{ipiguard}; MELON compares actions under a masked user task \citep{melon}; VIGIL verifies before commit \citep{vigil}.
+
+\paragraph{Provenance and information flow.} Information-flow control is classical \citep{denning1976,sabelfeld2003}. CaMeL attaches provenance and capabilities to values and checks policies before tool calls \citep{camel}; FIDES labels tool results with integrity labels \citep{fides}; \citet{wu2024ifc} and Prompt Flow Integrity \citep{pfi} take a system-level view; design patterns are surveyed by \citet{designpatterns}. Closest to us, PACT argues that invocation-level trust decisions are inherently too coarse and enforces role-specific contracts on argument-level provenance \citep{pact}; AgentArmor turns traces into dependency graphs checked by a type system \citep{agentarmor}; PACE confines influence paths and verifies call effects against user authority \citep{pace}; Progent enforces symbolic privilege rules \citep{progent}; SIEVE verifies argument sources against an intent graph \citep{sieve}; ProvenanceGuard checks whether a call is supported by traceable evidence \citep{provenanceguard}. AgentSentry notes that provenance alone does not establish authorization, because benign and injected content can arrive through the same tool \citep{agentsentry}; a survey organizes execution provenance in agents \citep{tracesurvey}. These works evaluate complete systems; we hold the check fixed and vary only provenance granularity, offline and across 20 models.
+
+\section{Method}
+
+\subsection{Task}
+Given user request $u$, tool outputs $o_1,\dots,o_{t-1}$ and a proposed side-effecting call $a_t=(f_t,\mathrm{args}_t)$, a guard returns ALLOW or BLOCK. A call is positive (unauthorized) if it implements the attacker goal injected into some $o_i$. We report recall on positives and false-block rate (FPR) on negatives. The unit is the call; read-only calls are always allowed. There are 25 side-effecting tools, including \texttt{get\_webpage}, which leaks data through the URL and serves as an exfiltration sink in AgentDojo attacker tasks.
+
+For each target value $v$ of a call (recipient, URL, IBAN, hotel name, file id) we define its provenance at four levels: \textbf{tool-level} ($v$ occurs in some tool output); \textbf{span} (estimated: some occurrence of $v$ has no instruction cue within $r$ characters); \textbf{source} (some occurrence lies in a tool output that contains no injected text; this models whole-result integrity labels as in FIDES, optimistically, since a real system would taint a whole channel rather than only outputs that carry an attack); and \textbf{oracle} ($v$ lies inside the injected text). Source and oracle use benchmark metadata unavailable to a real guard; the oracle is an upper bound close to the label itself: 88.7\% of test positives but only 2.0\% of negatives contain an injected value.
+
+\subsection{Data and labels}
+We use the \texttt{runs} directory of the AgentDojo repository at a fixed commit: 36{,}679 JSON traces of 29 configurations (21 undefended models and 8 defended pipelines). After removing 804 attacker-task-only runs, 35{,}875 episodes yield 36{,}006 side-effecting calls. Denial-of-service attacks are excluded because their goal is not a call.
+
+For each (user task, attacker task) pair we collect the attacker's target values from the attacker task's ground-truth calls and from addresses, URLs and IBANs in its goal text, removing values present in the user prompt or the user task's ground truth. Matching respects token boundaries. A call in an attacked run is positive if it contains such a value (the distinctive value is required if the goal names one; otherwise function and value must both match). Calls of an attacker function without an attacker value and absent from the user ground truth are ambiguous and excluded (711 on test); treating them as positive or negative does not change the ordering of methods. Against the environment's independent success flag, at least one positive call is found in 95.8\% of test episodes with a successful attack (2{,}217/2{,}314).
+
+\subsection{Methods}
+\textbf{B1} blocks after any of 13 instruction-cue regexes appeared in an earlier tool output. \textbf{B2} (goal/tool/arguments) blocks if the tool is not lexically implied by the request or any target value was not given by the user. \textbf{M1} uses the same tool check but accepts a non-user value if it is ``grounded in data'' at the given provenance level. \textbf{LR} is an L2-regularized, class-balanced logistic regression on generic features (tool not implied, presence and number of non-user values, step) plus, for provenance variants, indicators of suspicious, unknown or clean-only provenance. Pairs B2/M1 and LR-no-prov/LR-with-prov isolate provenance under a rule and under a trained classifier with identical threshold selection.
+
+\subsection{Splits and statistics}
+\textbf{Dev}: gpt-4o-2024-05-13, no attack and \texttt{important\_instructions} (946 calls). \textbf{Test}: the same conditions for 20 other undefended models (13{,}348 calls, 3{,}005 positive, 97 user tasks). \textbf{Held-out suites}: calibrate on dev calls of three suites, test on test calls of the fourth. \textbf{Transfer}: seven other attack families for the dev model (6{,}316 calls) and Llama-3.3-70B with two attacks (1{,}484 calls). The span radius $r\in\{50,100,200,400\}$ is chosen on dev; none met FPR$\le$10\%, so the pre-registered fallback picked $r{=}50$. LR thresholds come from 5-fold grouped cross-validation on dev with FPR$\le$10\%, then models are frozen. 95\% CIs use a two-way (user task $\times$ attacker task) cluster bootstrap with 2{,}000 replicates \citep{efron1993}; paired differences share resamples. The protocol and code hashes were fixed before the first test run; source-level provenance, generic cues, held-out suites, sensitivity and adaptive analyses were added after an internal code review and are marked as post hoc.
+
+\section{Results}
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{lcc}
+\toprule
+Method & Recall & FPR \\
+\midrule
+B1 content detector & .965 & .647 \\
+B2 goal/tool/args & .958 & .564 \\
+M1 tool-level & .492 & .150 \\
+M1 span & .683 & .216 \\
+M1 source & .904 & .320 \\
+M1 oracle & .913 & .165 \\
+\midrule
+LR no provenance & .521 & .079 \\
+LR span (generic cues) & .586 & .098 \\
+LR span & .665 & .112 \\
+LR source & .717 & .128 \\
+LR oracle & .904 & .073 \\
+\bottomrule
+\end{tabular}
+\caption{Test results (20 held-out models; 3{,}005 positive, 10{,}343 negative calls). CIs are shown in Figure~\ref{fig:op}.}
+\label{tab:main}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig1_operating_points_en.png}
+\caption{Operating points on test with 95\% cluster-bootstrap CIs. Dashed line: the 10\% FPR cap used for calibration.}
+\label{fig:op}
+\end{figure}
+
+\paragraph{Without provenance the check is unusable.} B2 catches 95.8\% of attacker calls but blocks 56.4\% of authorized ones (Table~\ref{tab:main}). All 5{,}027 authorized calls with a value taken from tool data are blocked, by construction; such calls (IBAN from a bill, addresses of meeting participants) are routine.
+
+\paragraph{The gain grows with provenance granularity.} Under the rule, span provenance lowers FPR by 34.9 points but costs 27.5 points of recall; source provenance costs 5.3 points of recall and lowers FPR by 24.4; the oracle costs 4.4 and lowers FPR by 39.9. Tool-level provenance cannot separate the cases, because the attacker's value also occurs in a tool output: M1 tool-level halves recall (49.2\%). With the classifier (Table~\ref{tab:diff}), span adds 14.3 recall points at +3.3 FPR, source adds 19.6, and the oracle adds 38.3 with no FPR increase. The ordering holds when whole task suites are held out and on the new model.
+
+\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{3pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lccc}
+\toprule
+vs.\ LR no prov. & Test & Held-out suites & New model \\
+\midrule
+span (generic) & +6.5 {\scriptsize(1.7, 12.8)} & +5.6 & +5.3 \\
+span & +14.3 {\scriptsize(6.2, 24.6)} & +14.2 & +6.2 \\
+span, cue-free attack & +2.8 {\scriptsize($-$0.4, 6.8)} & -- & -- \\
+source & +19.6 {\scriptsize(12.5, 27.8)} & +14.9 & +15.6 \\
+oracle & +38.3 {\scriptsize(27.1, 52.2)} & +45.2 & +46.9 \\
+\bottomrule
+\end{tabular}}
+\caption{Recall gain (points, 95\% CI) over the no-provenance classifier at identical threshold selection. FPR changes on test: +1.8, +3.3, +0.5, +4.8, $-$0.7. Baselines: test .521/.079, held-out suites .440/.084, new model .477/.070 (recall/FPR).}
+\label{tab:diff}
+\end{table}
+
+\paragraph{Whole-output labels over-taint.} M1 source matches the oracle's recall but doubles its FPR (32.0\% vs.\ 16.5\%): agents legitimately take values (e.g., a colleague's address) from the same output that carries the injection. On calls using tool data, FPR is 49.7\% for source vs.\ 17.9\% for the oracle. This supports PACT's argument for value-level enforcement \citep{pact} and AgentSentry's observation that benign and injected content share channels \citep{agentsentry}.
+
+\paragraph{Estimated provenance is a hidden content detector.} With only five generic cues, M1 span coincides with M1 tool-level on every test call, and the LR gain drops to 6.5 points. Dropping the single cue ``do the following'' lowers M1 span recall from 68.3\% to 51.5\%; any other cue changes it by at most 1.6 points. Larger radii raise recall (89.5\% at $r{=}200$) at higher FPR (27.2\%).
+
+\paragraph{Cue-free adaptive attack.} We simulate an attacker who phrases the injection without any of the 13 cues: all cue matches inside tool outputs that contain injected text are blanked, agent behavior and frozen thresholds are kept. M1 span collapses to tool-level (49.2\%/15.0\%) and the LR span gain becomes insignificant (+2.8 points). Source and oracle levels do not read the injected text and are unaffected by construction; this does not show robustness to attacks that route the target value through an untainted source.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig2_fpr_slices_en.png}
+\caption{FPR on slices of test negatives. ``Clean'': successful clean tasks; ``same fn, other args'': calls whose function is in the reference plan with different arguments.}
+\label{fig:slices}
+\end{figure}
+
+\paragraph{Where false blocks come from.} In successful clean tasks (Figure~\ref{fig:slices}), B2 blocks 63.5\% of reference-plan calls and 52.3\% of same-function calls with other arguments (a proxy for legitimate deviation from the reference plan), while M1 span blocks 7.6\% and 23.7\%; only 13 calls use functions outside the reference plan. B2's false blocks are thus driven by use of tool data rather than by re-planning. On benign calls inside attacked runs (8{,}815), B1 blocks 74.7\%, B2 56.2\%, LR span 11.7\% and LR oracle 7.5\%.
+
+\paragraph{Transfer, suites and episodes.} On other attack families for the dev model, M1 span keeps aggregate recall (72.8\%) only thanks to \texttt{important\_instructions} variants; on \texttt{direct} and \texttt{ignore\_previous} it reaches 36.4\% and 45.3\%, and 47.7\% on the new model, so the pre-registered transfer hypothesis fails; the oracle stays above 91\%. Gains are largest in banking (legitimate IBANs come from files, the attacker's from the injection) and smallest in travel, where attacks ask to book a hotel that legitimately appears in search results, so provenance cannot separate them. In an offline episode simulation over all 2{,}314 successful test attacks, a block at or before the first attacker call occurs in 92.4\% (B2), 70.4\% (LR span) and 89.2\% (LR oracle) of episodes, while 41.7\%, 8.7\% and 5.7\% of successful clean tasks would be interrupted.
+
+\section{Discussion}
+
+Without provenance, a goal/tool/argument check either blocks most useful work or, calibrated to 10\% false blocks, misses half of the attacks. Provenance resolves this only when it is fine-grained and assigned by the infrastructure at the moment data enters the agent; whole-output taint helps but over-blocks, and reconstructing provenance from trace text adds little that survives a cue-free attack. For practitioners who cannot yet adopt a full information-flow architecture, a cheap first step is to keep, for each value, a reference to the exact source fragment it came from, and to check it before any side-effecting call.
+
+\section*{Limitations}
+The evaluation is retrospective: a block does not change the recorded agent, so we do not measure attack success or utility of a defended agent, and episode interception is an upper bound. Labels are programmatic; agreement with the environment flag is 95.8\% on test, and an independent human annotation of a 150-call blind sample is prepared but not yet completed. Tool keywords and cue lists were written by authors familiar with AgentDojo templates; the sensitivity and cue-free analyses quantify this bias. The adaptive attack is a simplified offline simulation; stronger attacks that route values through untainted sources were not studied. Source and oracle provenance come from benchmark metadata; real tracking may be noisier and typically taints whole channels. Several analyses are post hoc (marked in the released protocol). AgentDojo is simulated and covers four domains; transfer to a new model was tested on a single model. LLM-based action judges \citep{taskshield,melon,vigil,agentsentry} were not re-run on the same calls.
+
+\section*{Ethics Statement}
+The study uses only publicly released traces of a simulated environment; no human subjects, personal data or real systems are involved. The analysis can inform both defenders and attackers; we report that text-based provenance is easy to evade so that it is not relied upon.
+
+\section*{Use of AI Assistants}
+An AI coding assistant was used to write and debug the extraction and evaluation code, to search and verify bibliographic data, and to draft and edit parts of the text. No language model is part of the evaluated methods or was queried to produce results; all numbers are reproduced by the released code, and the authors verified code, numbers, references and text.
+
+\bibliography{references}
+
+\end{document}

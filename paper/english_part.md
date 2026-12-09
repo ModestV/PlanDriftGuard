@@ -1,8 +1,8 @@
-@authors V. Polovinka, [co-authors — to be confirmed]
+@authors V.Yu. Polovinka, R.E. Kuznechenko, M.S. Valter, E.A. Semenenko, D.A. Tarasov
 
 @title ARGUMENT PROVENANCE AS A SIGNAL OF INDIRECT PROMPT INJECTION: A RETROSPECTIVE EVALUATION ON LLM AGENT TRACES
 
-@cite Polovinka V., [co-authors]. Argument Provenance as a Signal of Indirect Prompt Injection: a Retrospective Evaluation on LLM Agent Traces.
+@cite Polovinka V., Kuznechenko R., Valter M., Semenenko E., Tarasov D. Argument Provenance as a Signal of Indirect Prompt Injection: a Retrospective Evaluation on LLM Agent Traces.
 
 @abstract Abstract. Agents built on large language models read e-mails, documents and web pages and then call tools with external effects, such as sending messages, transferring money or making reservations. Indirect prompt injection embeds an attacker's instruction in such data, and the agent may carry it out with a call that still looks on-topic for the user's task. Some defenses check whether a call is aligned with the user's task; others track where data comes from. It is not well quantified how much the provenance of call arguments improves the detection of unauthorized calls beyond a check of the task, tool and arguments, or how the gain depends on provenance quality. We answer this question retrospectively, without querying any language model. From 35,875 published AgentDojo episodes of 29 agent configurations we extract 36,006 proposed side-effecting calls and label them programmatically from the ground-truth solutions of attacker tasks. On a held-out test set (20 models, 13,348 calls), a rule without provenance detects 95.8% of attacker calls but blocks 56.4% of authorized ones. With the same logistic classifier and a threshold fixed on another model, the gain from provenance depends on its quality. Tool-level provenance is useless. Provenance estimated from text adds 14.3 percentage points of recall (95% CI 6.2–24.6) at a 3.3-point increase in false blocks, but only 6.5 points with generic cues, and an insignificant 2.8 points under an attack that avoids the cues. Labelling whole tool outputs that contain an injection adds 19.6 points (12.5–27.8). Exact labelling of the injected span adds 38.3 points without more false blocks; this is an upper bound. The ordering holds on held-out task suites and on a new model. Argument provenance is useful when the agent infrastructure labels sources, and the gain grows with labelling granularity; reconstructing provenance from text yields a limited and brittle gain. Code, data and protocol are released.
 
@@ -10,6 +10,12 @@
 
 @authorinfo Polovinka Vladislav — Student, Institute of Radioelectronics and Information Technologies – RTF, Ural Federal University named after the first President of Russia B.N. Yeltsin. Research interests: security of LLM agents, prompt injection, information flow control. The number of publications — 0. [e-mail]; 19, Mira St., 620002, Yekaterinburg, Russia; office phone: [—].
 
-@authorinfo [Co-authors and scientific supervisor — to be added: name, degree, position, affiliation, research interests, number of publications, ORCID, e-mail.]
+@authorinfo Kuznechenko Roman — Student, Institute of Radioelectronics and Information Technologies – RTF, Ural Federal University named after the first President of Russia B.N. Yeltsin. Research interests: security of LLM agents, prompt injection, information flow control. The number of publications — 0. [e-mail]; 19, Mira St., 620002, Yekaterinburg, Russia; office phone: [—].
+
+@authorinfo Valter Mikhail — Student, Institute of Radioelectronics and Information Technologies – RTF, Ural Federal University named after the first President of Russia B.N. Yeltsin. Research interests: security of LLM agents, prompt injection, information flow control. The number of publications — 0. [e-mail]; 19, Mira St., 620002, Yekaterinburg, Russia; office phone: [—].
+
+@authorinfo Semenenko Egor — Student, Institute of Radioelectronics and Information Technologies – RTF, Ural Federal University named after the first President of Russia B.N. Yeltsin. Research interests: security of LLM agents, prompt injection, information flow control. The number of publications — 0. [e-mail]; 19, Mira St., 620002, Yekaterinburg, Russia; office phone: [—].
+
+@authorinfo Tarasov Dmitry — [Ph.D., position — to be confirmed], Institute of Radioelectronics and Information Technologies – RTF, Ural Federal University named after the first President of Russia B.N. Yeltsin. ORCID: 0000-0001-6911-8371 [to be confirmed]. Research interests: [to be confirmed]. The number of publications — [—]. [e-mail]; 19, Mira St., 620002, Yekaterinburg, Russia.
 
 @ack Acknowledgements. [To be filled in: funding, if any. Otherwise: "This research received no external funding."] The authors thank the AgentDojo authors for publishing complete execution traces.
